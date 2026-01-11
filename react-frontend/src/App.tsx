@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { useAuth } from 'react-oidc-context';
 import './App.css'
 
 function App() {
   const auth = useAuth();
+  const [resource, setResource] = useState<string | null>(null);
 
   const handleLogin = () => {
     auth.signinRedirect();
@@ -17,6 +19,24 @@ function App() {
     auth.signoutRedirect();
   };
 
+  const fetchResource = async () => {
+    try {
+      const response = await fetch('http://localhost:8000', {
+        headers: {
+          Authorization: `Bearer ${auth.user?.access_token}`
+        }
+      });
+      if (response.ok) {
+        const data = await response.text();
+        setResource(data);
+      } else {
+        setResource(`Error: ${response.status} ${response.statusText}`);
+      }
+    } catch (error) {
+      setResource(`Error: ${error}`);
+    }
+  };
+
   if (auth.isLoading) {
     return (
       <div className="container">
@@ -26,11 +46,11 @@ function App() {
   }
 
   if (auth.error) {
-     return (
-        <div className="container">
-           <p className="error">Oops... {auth.error.message}</p>
-        </div>
-     );
+    return (
+      <div className="container">
+        <p className="error">Oops... {auth.error.message}</p>
+      </div>
+    );
   }
 
   if (auth.isAuthenticated) {
@@ -42,11 +62,18 @@ function App() {
         </p>
         <div className="button-group">
           <button onClick={handleLogout}>Logout</button>
+          <button onClick={fetchResource}>Fetch Resource</button>
         </div>
         <div className="token-info">
-             <h3>Access Token:</h3>
-             <pre>{JSON.stringify(auth.user?.profile, null, 2)}</pre>
+          <h3>Access Token:</h3>
+          <pre>{JSON.stringify(auth.user?.profile, null, 2)}</pre>
         </div>
+        {resource && (
+          <div className="resource-info">
+            <h3>Resource Response:</h3>
+            <pre>{resource}</pre>
+          </div>
+        )}
       </div>
     );
   }
