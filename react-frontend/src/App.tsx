@@ -1,13 +1,55 @@
+import { useAuth } from 'react-oidc-context';
 import './App.css'
 
 function App() {
+  const auth = useAuth();
+
   const handleLogin = () => {
-    console.log("Login clicked");
+    auth.signinRedirect();
   };
 
   const handleSignup = () => {
-    console.log("Signup clicked");
+    // Keycloak specific: trigger registration flow
+    auth.signinRedirect({ extraQueryParams: { kc_action: 'register' } });
   };
+
+  const handleLogout = () => {
+    auth.signoutRedirect();
+  };
+
+  if (auth.isLoading) {
+    return (
+      <div className="container">
+        <p>Loading...</p>
+      </div>
+    );
+  }
+
+  if (auth.error) {
+     return (
+        <div className="container">
+           <p className="error">Oops... {auth.error.message}</p>
+        </div>
+     );
+  }
+
+  if (auth.isAuthenticated) {
+    return (
+      <div className="container">
+        <h1>Welcome back!</h1>
+        <p className="description">
+          Hello, {auth.user?.profile.preferred_username || auth.user?.profile.name || "User"}!
+        </p>
+        <div className="button-group">
+          <button onClick={handleLogout}>Logout</button>
+        </div>
+        <div className="token-info">
+             <h3>Access Token:</h3>
+             <pre>{JSON.stringify(auth.user?.profile, null, 2)}</pre>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container">

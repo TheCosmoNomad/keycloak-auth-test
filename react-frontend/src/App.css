@@ -19,3 +19,24 @@
   display: flex;
   gap: 1rem;
 }
+
+.error {
+    color: red;
+    font-weight: bold;
+}
+
+.token-info {
+    margin-top: 2rem;
+    text-align: left;
+    background: #1e1e1e;
+    padding: 1rem;
+    border-radius: 8px;
+    max-width: 800px;
+    overflow-x: auto;
+}
+
+.token-info pre {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #a6accd;
+}
